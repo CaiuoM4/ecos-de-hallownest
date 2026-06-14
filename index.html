@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecos de Hallownest & Pharloom</title>
+    <link class="iconzin" rel="shortcut icon" href="iconzin.png" type="image/x-icon">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Metamorphous&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Cinzel', 'Georgia', serif;
+            line-height: 1.6; color: #a1afba;
+            display: flex; height: 100vh; overflow: hidden;
+            background: #05070a;
+            background-image: radial-gradient(circle at top, #0b111a 0%, #040609 50%, #170508 85%, #050102 100%);
+            background-attachment: fixed; background-size: 100% 200%;
+            background-position: top center;
+            transition: background-position 1.5s cubic-bezier(0.25, 1, 0.5, 1), background-image 0.5s ease;
+        }
+        body::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 30%, rgba(0, 0, 0, 0.9) 100%);
+            pointer-events: none; z-index: 100;
+        }
+        body.tema-silksong { background-position: bottom center; }
+
+        /* --- MODOS VISUAIS EXCLUSIVOS --- */
+        body.visual-azul {
+            background-image: radial-gradient(circle at center, #0d1b2a 0%, #050b14 70%, #020408 100%) !important;
+            background-size: 100% 100% !important;
+        }
+        body.visual-azul .nav-btn.active {
+            border-color: #5bc0be !important; color: #ffffff !important;
+            background: rgba(91, 192, 190, 0.08) !important;
+            box-shadow: inset 0 0 15px rgba(91, 192, 190, 0.1), 0 0 20px rgba(0, 0, 0, 0.8) !important;
+        }
+        body.visual-azul h1, body.visual-azul h2 { color: #8ecae6 !important; }
+
+        body.visual-vermelha {
+            background-image: radial-gradient(circle at center, #2b0f14 0%, #120305 70%, #050102 100%) !important;
+            background-size: 100% 100% !important;
+        }
+        body.visual-vermelha .nav-btn.active {
+            border-color: #e63946 !important; color: #f2d694 !important;
+            background: rgba(230, 57, 70, 0.08) !important;
+            box-shadow: inset 0 0 15px rgba(230, 57, 70, 0.1), 0 0 20px rgba(0, 0, 0, 0.8) !important;
+        }
+        body.visual-vermelha h1, body.visual-vermelha h2 { color: #e6cfa1 !important; }
+        body.visual-vermelha h1 span { color: #e63946 !important; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px; background: rgba(3, 5, 8, 0.98);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex; flex-direction: column; padding: 30px 18px;
+            box-shadow: 15px 0 40px rgba(0, 0, 0, 0.9); z-index: 101; flex-shrink: 0;
+            position: relative;
+        }
+        .sidebar h3 {
+            text-align: center; font-size: 0.9rem; letter-spacing: 5px; margin-bottom: 30px;
+            text-transform: uppercase; color: #5a6975; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 20px; margin-top: 10px;
+        }
+        
+        /* --- BOTÃO DE CONFIGURAÇÃO (ENGRENAGEM) --- */
+        .config-toggle-btn {
+            background: transparent; border: none; color: #5a6975;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            padding: 8px; align-self: flex-end; transition: all 0.3s ease;
+            border-radius: 4px; border: 1px solid transparent;
+        }
+        .config-toggle-btn:hover {
+            color: #ffffff; background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .config-toggle-btn svg { width: 22px; height: 22px; fill: currentColor; transition: transform 0.5s ease; }
+        .config-toggle-btn:hover svg { transform: rotate(45deg); }
+
+        /* --- PAINEL DE OPÇÕES DE CONFIGURAÇÃO --- */
+        .config-panel {
+            background: rgba(5, 8, 13, 0.98); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 4px; padding: 20px 15px; margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); display: none;
+            animation: fadeInConfig 0.4s ease forwards;
+        }
+        .config-panel.show { display: block; }
+        .config-section-title {
+            font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+            color: #8a9ba8; margin: 15px 0 8px 0; font-weight: bold;
+        }
+        .config-section-title:first-of-type { margin-top: 0; }
+        
+        .config-select, .lang-btn-group { width: 100%; display: flex; gap: 5px; flex-direction: column; }
+        .config-opt-btn {
+            background: rgba(15, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05);
+            color: #72808c; padding: 10px; text-transform: uppercase; font-family: 'Cinzel', serif;
+            font-size: 0.65rem; letter-spacing: 1px; cursor: pointer; text-align: left;
+            border-radius: 2px; transition: all 0.3s;
+        }
+        .config-opt-btn:hover, .config-opt-btn.active {
+            border-color: rgba(255, 255, 255, 0.2); color: #fff; background: rgba(255,255,255,0.03);
+        }
+        .config-opt-btn.active { font-weight: bold; border-left: 2px solid #9db3c6; }
+        body.visual-azul .config-opt-btn.active { border-left-color: #5bc0be; }
+        body.visual-vermelha .config-opt-btn.active { border-left-color: #e63946; }
+
+        .lang-btn-group { flex-direction: row; }
+        .lang-btn-group .config-opt-btn { flex: 1; text-align: center; }
+
+        /* --- BOTÕES DE NAVEGAÇÃO --- */
+        .nav-btn {
+            background: rgba(12, 16, 22, 0.5); border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #72808c; padding: 14px 15px; margin-bottom: 15px; border-radius: 3px;
+            cursor: pointer; font-family: 'Cinzel', serif; font-size: 0.75rem;
+            text-align: center; letter-spacing: 3px; text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .nav-btn:hover {
+            border-color: #d4e3f0; color: #ffffff;
+            background: rgba(255, 255, 255, 0.02); transform: translateY(-1px);
+        }
+        .nav-btn.active {
+            border-color: #9db3c6; color: #ffffff; background: rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.05), 0 0 20px rgba(0, 0, 0, 0.6);
+            font-weight: bold; letter-spacing: 4px;
+        }
+        body.tema-silksong .nav-btn.active {
+            border-color: #b53549; color: #f2d694; background: rgba(181, 53, 73, 0.08);
+            box-shadow: inset 0 0 15px rgba(181, 53, 73, 0.1);
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main-content { flex: 1; height: 100vh; overflow-y: auto; scroll-behavior: smooth; padding: 20px; z-index: 101; }
+        .main-content::-webkit-scrollbar { width: 5px; }
+        .main-content::-webkit-scrollbar-track { background: #030508; }
+        .main-content::-webkit-scrollbar-thumb { background: #171d26; border-radius: 2px; }
+        .main-content::-webkit-scrollbar-thumb:hover { background: #3a4754; }
+
+        .tab-content { display: none; width: 100%; }
+        .tab-content.active-tab { display: block; }
+        .section-wrapper { width: 100%; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 40px 10px; }
+        
+        .container {
+            max-width: 900px; width: 100%; background: rgba(5, 7, 10, 0.92) !important;
+            border: 1px solid rgba(255, 255, 255, 0.04) !important; padding: 50px 40px;
+            border-radius: 4px; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.98);
+            opacity: 0.2; transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .container.ativo { opacity: 1; transform: translateY(0); }
+
+        h1, h2, h3 { text-transform: uppercase; letter-spacing: 4px; font-weight: 400; }
+        h1 { text-align: center; font-size: 2.1rem; margin-bottom: 45px; color: #d4e3f0; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        h1 span { display: block; font-size: 0.85rem; letter-spacing: 7px; margin-top: 12px; font-weight: 400; color: #8a9ba8; }
+        
+        #silksong h1, #bestiario-ss h1 { color: #e6cfa1; }
+        #silksong h1 span, #bestiario-ss h1 span { color: #b53549; font-family: 'Metamorphous', serif; }
+
+        .sub-secao { margin-top: 40px; padding: 25px; background: rgba(2, 3, 5, 0.5); border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.02); }
+        .sub-secao h2 { font-size: 1.2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 10px; color: #cbd5de; letter-spacing: 2px; }
+        .sub-secao.ss-style h2 { border-bottom: 1px solid rgba(181, 53, 73, 0.3); color: #e6cfa1; font-family: 'Metamorphous', serif; }
+
+        /* --- CARDS VISUAIS --- */
+        .grid-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top: 25px; }
+        .card-bestiario {
+            background: rgba(8, 11, 15, 0.9); border-radius: 2px; border-left: 2px solid #5a6a75;
+            overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.6); transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex; flex-direction: column;
+        }
+        .sub-secao.ss-style .card-bestiario { border-left-color: #b53549; }
+        .card-bestiario:hover { transform: translateY(-3px); background: rgba(13, 18, 24, 0.95); border-left-color: #d4e3f0; box-shadow: 0 15px 30px rgba(0,0,0,0.8); }
+        .sub-secao.ss-style .card-bestiario:hover { border-left-color: #e6cfa1; }
+        
+        .card-img { width: 100%; height: 160px; object-fit: contain; background: #020406; border-bottom: 1px solid rgba(255,255,255,0.02); margin: 0; padding: 10px; }
+        .card-info { padding: 18px; flex: 1; }
+        .card-info strong { display: block; color: #fff; font-size: 1rem; margin-bottom: 6px; letter-spacing: 1px; font-weight: 400; }
+        .sub-secao.ss-style .card-info strong { color: #e6cfa1; }
+        .card-info p { margin: 0; font-size: 0.8rem; color: #828f9c; line-height: 1.6; }
+
+        /* --- CHECKLIST E DLC --- */
+        .info-box { background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.15); padding: 18px; border-radius: 4px; margin-bottom: 25px; font-size: 0.85rem; color: #8c9ba6; }
+        .danger-box { background: rgba(181, 53, 73, 0.03); border: 1px dashed rgba(181, 53, 73, 0.25); padding: 18px; border-radius: 4px; margin-bottom: 25px; font-size: 0.85rem; }
+        .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .badge-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 2px; font-size: 0.75rem; color: #cbd5de; letter-spacing: 1px; }
+        
+        .check-item {
+            display: flex; align-items: center; gap: 20px; background: rgba(3, 5, 8, 0.6);
+            padding: 15px; margin-bottom: 12px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.3s;
+        }
+        .check-item:hover { border-color: rgba(255, 255, 255, 0.15); background: rgba(255,255,255,0.01); }
+        .check-thumb { width: 50px; height: 50px; object-fit: contain; background: rgba(0,0,0,0.5); border-radius: 2px; padding: 4px; flex-shrink: 0; margin: 0; border: 1px solid rgba(255,255,255,0.03); }
+        .check-texto { flex: 1; }
+        .check-texto h4 { margin: 0 0 4px 0; font-size: 0.95rem; color: #fff; letter-spacing: 1px; font-weight: 400; }
+        .check-texto p { margin: 0; font-size: 0.8rem; color: #717e8a; }
+        .check-badge { background: rgba(255, 255, 255, 0.08); color: #d4e3f0; font-size: 0.7rem; padding: 3px 8px; border-radius: 2px; font-weight: bold; margin-bottom: 6px; display: inline-block; letter-spacing: 1px; border: 1px solid rgba(255,255,255,0.05); }
+        
+        .video-link {
+            color: #b53549; text-decoration: none; font-size: 0.75rem; font-weight: bold;
+            border: 1px solid rgba(181, 53, 73, 0.4); padding: 6px 14px; border-radius: 2px;
+            transition: all 0.3s; white-space: nowrap; text-transform: uppercase; letter-spacing: 2px;
+            display: inline-block; margin-top: 15px;
+        }
+        .video-link:hover { background: #b53549; color: #fff; box-shadow: 0 0 15px rgba(181, 53, 73, 0.4); }
+        .link-externo { color: #9db3c6; text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,0.2); transition: all 0.3s; }
+        .link-externo:hover { color: #fff; border-bottom-color: #fff; }
+
+        /* --- BOTÕES GERAIS --- */
+        .btn-hk, .btn-ss { display: block; background: transparent; text-decoration: none; padding: 15px 25px; font-size: 0.85rem; letter-spacing: 3px; border-radius: 2px; text-align: center; margin: 40px auto 10px auto; width: 280px; text-transform: uppercase; transition: all 0.4s ease; font-weight: bold; }
+        .btn-hk { color: #cbd5de; border: 1px solid rgba(255, 255, 255, 0.2); animation: pulsarHK 3s infinite; }
+        .btn-hk:hover { background: #ffffff; color: #000000; box-shadow: 0 0 35px rgba(255, 255, 255, 0.25); transform: translateY(-2px); border-color: #fff; }
+        .btn-ss { color: #e6cfa1; border: 1px solid rgba(181, 53, 73, 0.5); animation: pulsarSS 3s infinite; }
+        .btn-ss:hover { background: #b53549; color: #ffffff; box-shadow: 0 0 35px rgba(181, 53, 73, 0.4); transform: translateY(-2px); border-color: #b53549; }
+        
+        img { display: block; margin: 30px auto; max-width: 100%; height: auto; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9); }
+
+        /* --- CARTOGRAFIA & LUPA --- */
+        .map-block { margin-top: 50px; padding-top: 30px; border-top: 1px dashed rgba(255, 255, 255, 0.05); }
+        .map-block:first-of-type { border-top: none; margin-top: 20px; }
+        .map-block h2.hk-title { color: #cbd5de; }
+        .map-block h2.ss-title { color: #e6cfa1; font-family: 'Metamorphous', serif; }
+
+        .map-zoom-container { position: relative; cursor: crosshair; margin: 30px auto; width: 100%; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.05); overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.95); touch-action: none; }
+        .map-zoom-container img { margin: 0; width: 100%; height: auto; display: block; }
+        .zoom-lens { position: absolute; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50%; width: 160px; height: 160px; box-shadow: 0 0 30px rgba(0, 0, 0, 0.95), inset 0 0 20px rgba(0,0,0,0.8); pointer-events: none; display: none; background-repeat: no-repeat; z-index: 10; }
+
+        /* --- RESPONSIVIDADE --- */
+        @media (max-width: 820px) {
+            body { flex-direction: column; overflow-x: hidden; overflow-y: auto; height: auto; }
+            body::after { background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.98) 100%); }
+            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 10px; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 5px; position: sticky; top: 0; }
+            .sidebar h3 { display: none; }
+            .config-toggle-btn { order: -1; margin-bottom: 0; align-self: center; }
+            .config-panel { width: 100%; position: absolute; top: 60px; left: 0; right: 0; z-index: 200; }
+            .nav-btn { margin-bottom: 0; padding: 10px 12px; font-size: 0.7rem; flex: 1; min-width: 120px; max-width: 160px; }
+            .main-content { height: auto; overflow-y: visible; padding: 10px; }
+            .section-wrapper { min-height: auto; padding: 20px 0; }
+            .container { padding: 30px 20px; border-radius: 0; border-left: none; border-right: none; }
+            h1 { font-size: 1.5rem; }
+            .grid-lista { grid-template-columns: 1fr; }
+            .check-item { flex-direction: column; text-align: center; }
+            .video-link { width: 100%; text-align: center; margin-top: 10px; }
+            .zoom-lens { width: 130px; height: 130px; }
+        }
+
+        @keyframes pulsarHK { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.08); } 70% { box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
+        @keyframes pulsarSS { 0% { box-shadow: 0 0 0 0 rgba(181, 53, 73, 0.15); } 70% { box-shadow: 0 0 0 15px rgba(181, 53, 73, 0); } 100% { box-shadow: 0 0 0 0 rgba(181, 53, 73, 0); } }
+        @keyframes fadeInConfig { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR MENU -->
+    <div class="sidebar">
+        <button class="config-toggle-btn" id="cfg-trigger" onclick="toggleConfigPanel()" title="Configurações">
+            <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.63,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+        </button>
+
+        <!-- PANEL INTERNO DE CONFIGURAÇÃO -->
+        <div class="config-panel" id="config-panel">
+            <div class="config-section-title" data-i18n="cfg-visual">Visual / Tema</div>
+            <div class="config-select">
+                <button class="config-opt-btn active" id="opt-misto" onclick="setVisualMode('misto')" data-i18n="opt-misto">Padrão / Misto</button>
+                <button class="config-opt-btn" id="opt-azul" onclick="setVisualMode('azul')" data-i18n="opt-azul">Janela Azul (HK)</button>
+                <button class="config-opt-btn" id="opt-vermelha" onclick="setVisualMode('vermelha')" data-i18n="opt-vermelha">Janela Vermelha (SS)</button>
+            </div>
+            
+            <div class="config-section-title" data-i18n="cfg-lang">Idioma / Lang</div>
+            <div class="lang-btn-group">
+                <button class="config-opt-btn active" id="lang-pt" onclick="setLanguage('pt')">PT</button>
+                <button class="config-opt-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
+            </div>
+        </div>
+
+        <h3 data-i18n="menu-title">Menu</h3>
+        <button class="nav-btn active" id="btn-historia" onclick="mudarAba('historia')" data-i18n="btn-historia">História</button>
+        <button class="nav-btn" id="btn-bestiario" onclick="mudarAba('bestiario')" data-i18n="btn-bestiario">Personagens & Bosses</button>
+        <button class="nav-btn" id="btn-guia" onclick="mudarAba('guia')" data-i18n="btn-guia">Guia 112%</button>
+        <button class="nav-btn" id="btn-mapas" onclick="mudarAba('mapas')" data-i18n="btn-mapas">Mapas</button>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-content" id="conteudo-principal">
+        
+        <!-- ABA 1: HISTÓRIA -->
+        <div id="aba-historia" class="tab-content active-tab">
+            <div class="section-wrapper" id="hallownest">
+                <div class="container ativo">
+                    <h1>Ecos de Hallownest <span>Hollow Knight</span></h1>
+                    <p data-i18n="hk-desc">Adentre as profundezas de um reino arruinado de insetos e heróis, envolto em mistério e melancolia.</p>
+                    <h2 data-i18n="hk-sub1">Diário de Bordo</h2>
+                    <ul>
+                        <li data-i18n="hk-li1">Sua habilidade atual é claramente 0. Afinal, estamos falando de um jogo que exige 112% de foco e alma, se é que me entende.</li>
+                        <li data-i18n="hk-li2">Desbrave caminhos esquecidos e enfrente chefes impiedosos.</li>
+                        <li data-i18n="hk-li3">Perca seus geos, sinta a raiva profunda e tente não quebrar o seu controle.</li>
+                    </ul>
+                    <h2 data-i18n="hk-sub2">Visões do Vazio</h2>
+                    <img src="hks.jpg" alt="Hollow Knight Arte">
+                    <h2 data-i18n="hk-sub3">O Chamado do Inseto</h2>
+                    <a href="https://store.steampowered.com/app/367520/Hollow_Knight/" class="btn-hk" target="_blank" data-i18n="btn-link-hk">DESÇA AO VAZIO</a>
+                </div>
+            </div>
+
+            <div class="section-wrapper" id="silksong">
+                <div class="container">
+                    <h1>Ecos de Pharloom <span>Hollow Knight: Silksong</span></h1>
+                    <p data-i18n="ss-desc">Suba até o topo de um reino governado pela seda e pela música. Uma nova terra de mistérios e melodias perigosas aguarda Hornet.</p>
+                    <h2 data-i18n="ss-sub1">Crônicas da Agulha</h2>
+                    <ul>
+                        <li data-i18n="ss-li1">Controle Hornet, a princesa protetora de Hallownest, agora em uma jornada de sobrevivência e ascensão.</li>
+                        <li data-i18n="ss-li2">Cumpra missões para os habitantes locais e crie ferramentas letais usando os materiais do reino.</li>
+                        <li data-i18n="ss-li3">Grite "SHAW!" a cada investida acrobática e descubra segredos tecidos em fios carmesins.</li>
+                    </ul>
+                    <h2 data-i18n="ss-sub2">Fiapos de Esperança</h2>
+                    <img src="hk.jpg" alt="Silksong Hornet Arte">
+                    <h2 data-i18n="ss-sub3">A Canção da Seda</h2>
+                    <a href="https://store.steampowered.com/app/1030300/Hollow_Knight_Silksong/" class="btn-ss" target="_blank" data-i18n="btn-link-ss">SIGA A MÚSICA</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2: PERSONAGENS & BOSSES -->
+        <div id="aba-bestiario" class="tab-content">
+            <!-- SEÇÃO HOLLOW KNIGHT -->
+            <div class="section-wrapper" id="bestiario-hk">
+                <div class="container ativo">
+                    <h1>Compêndio de Hallownest <span>Hollow Knight</span></h1>
+                    <p style="text-align: center; color: #728290; margin-bottom: 30px;" data-i18n="best-hk-subtitle">Figuras lendárias, viajantes e as ameaças esquecidas que habitam o antigo reino subterrâneo.</p>
+                    
+                    <div class="sub-secao">
+                        <h2 data-i18n="best-hk-title1">🗡️ Personagens Principais</h2>
+                        <div class="grid-lista">
+                            <div class="card-bestiario"><div class="card-info"><strong>The Knight</strong><p data-i18n="char1">O receptáculo vazio guiado pelo Vazio.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Hornet</strong><p data-i18n="char2">A protetora letal armada com agulha e linha.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Hollow Knight</strong><p data-i18n="char3">O receptáculo escolhido, corrompido pela praga.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Radiance</strong><p data-i18n="char4">A antiga deusa da luz e fonte da infecção.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Pale King</strong><p data-i18n="char5">O monarca pálido que fundou Hallownest.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>White Lady</strong><p data-i18n="char6">A rainha de Hallownest, isolada em seus jardins.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Quirrel</strong><p data-i18n="char7">Um explorador amnésico de mente afiada.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Zote the Mighty</strong><p data-i18n="char8">Um guerreiro arrogante de glórias imaginárias.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Elderbug</strong><p data-i18n="char9">O idoso acolhedor que guarda a superfície de Dirtmouth.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Cornifer</strong><p data-i18n="char10">O destemido cartógrafo das profundezas.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Iselda</strong><p data-i18n="char11">Ex-guerreira e lojista de mapas em Dirtmouth.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Bretta</strong><p data-i18n="char12">Uma jovem resgatada que busca por heróis.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Sly</strong><p data-i18n="char13">O pequeno comerciante com o passado de um mestre.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Tiso</strong><p data-i18n="char14">Um guerreiro orgulhoso em busca do Coliseu.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Cloth</strong><p data-i18n="char15">Uma valente lutadora vinda de terras distantes.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Seer</strong><p data-i18n="char16">A última sobrevivente da Tribo das Mariposas.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Hunter</strong><p data-i18n="char17">O eremita que cataloga todas as feras do reino.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Jiji</strong><p data-i18n="char18">A misteriosa criatura que invoca sua sombra.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Divine</strong><p data-i18n="char19">Membro da trupe que torna amuletos inquebráveis.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Grimm</strong><p data-i18n="char20">O mestre coreógrafo do Circo do Pesadelo.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Bardoon</strong><p data-i18n="char21">Uma gigantesca e antiga lagarta intelectual.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Millibelle</strong><p data-i18n="char22">A "confiável" banqueira de Hallownest.</p></div></div>
+                        </div>
+                    </div>
+
+                    <div class="sub-secao">
+                        <h2 data-i18n="best-hk-title2">👑 Todos os Chefes de Hallownest</h2>
+                        <div class="grid-lista">
+                            <div class="card-bestiario"><div class="card-info"><strong>False Knight</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Failed Champion</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Gruz Mother</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Vengefly King</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Massive Moss Charger</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Hornet Protector</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Hornet Sentinel</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Brooding Mawlek</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Mantis Lords</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Sisters of Battle</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Soul Warrior</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Soul Master</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Soul Tyrant</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Dung Defender</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>White Defender</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Crystal Guardian</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Enraged Guardian</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Broken Vessel</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Lost Kin</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Nosk</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Winged Nosk</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Watcher Knights</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Uumuu</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Traitor Lord</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Hive Knight</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Collector</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>God Tamer</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Flukemarm</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Marmu</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Galien</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Gorb</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Elder Hu</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>No Eyes</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Xero</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Markoth</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Grey Prince Zote</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Oblobbles</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Grimm</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Nightmare King Grimm</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Oro & Mato</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Paintmaster Sheo</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Great Nailsage Sly</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Pure Vessel</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Hollow Knight</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Radiance</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Absolute Radiance</strong></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO SILKSONG -->
+            <div class="section-wrapper" id="bestiario-ss">
+                <div class="container">
+                    <h1>Bestiário de Pharloom <span>Hollow Knight: Silksong</span></h1>
+                    <p style="text-align: center; color: #a1afba; margin-bottom: 30px;" data-i18n="best-ss-subtitle">As tecelãs de seda, acordes musicais perigosos e os guardiões do reino da canção.</p>
+                    
+                    <div class="sub-secao ss-style">
+                        <h2 data-i18n="best-ss-title1">🕸️ Personagens Conhecidos</h2>
+                        <div class="grid-lista">
+                            <div class="card-bestiario"><div class="card-info"><strong>Hornet</strong><p data-i18n="sschar1">A princesa exilada em busca de sua ascensão.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Lace</strong><p data-i18n="sschar2">Uma esgrimista habilidosa e rival perigosa.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Sherma</strong><p data-i18n="sschar3">Um peregrino fofo carregando fardos pesados.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Shakra</strong><p data-i18n="sschar4">Uma guerreira e mapeadora que busca seu mestre.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Trobbio</strong><p data-i18n="sschar5">Um artista extravagante e mestre de palco.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Garmond</strong><p data-i18n="sschar6">Um aventureiro inquieto que viaja pelas cavernas.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Zaza</strong><p data-i18n="sschar7">A pequena criatura que acompanha Garmond.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Seth</strong><p data-i18n="sschar8">O eterno e leal protetor do santuário oculto.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Grand Mother Silk</strong><p data-i18n="sschar9">A lendária figura matriarcal tecida em fios.</p></div></div>
+                        </div>
+                    </div>
+
+                    <div class="sub-secao ss-style">
+                        <h2 data-i18n="best-ss-title2">⚔️ Todos os Chefes Conhecidos</h2>
+                        <div class="grid-lista">
+                            <div class="card-bestiario"><div class="card-info"><strong>Moss Mother</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Bell Beast</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Lace</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Fourth Chorus</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Moorwing</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Sister Splinter</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Widow</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Savage Beastfly</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Last Judge</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Phantom</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Cogwork Dancers</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Grand Mother Silk</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Father of the Flame</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Forebrothers Signis & Gron</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Skull Tyrant</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Groal the Great</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>First Sinner</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Raging Conchfly</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Second Sentinel</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Broodmother</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Shakra</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Bell Eater</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Crust King Khann</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Great Conchflies</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Shrine Guardian Seth</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Nyleth</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Skarrsinger Karmelita</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Crawfather</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Lost Garmond</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Tormented Trobbio</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Pinstress</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Gurr the Outcast</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Plasmified Zango</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Palestag</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Clover Dancers</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Watcher at the Edge</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Voltvyrm</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>The Unravelled</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Lost Lace</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Summoned Saviour</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Disgraced Chef Lugoli</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Garmond & Zaza</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Trobbio</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Skarrgard</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Choir Clapper</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Craggler</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Rhinogrund</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Lost Moss Mother</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Lost Skarrgard</strong></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Vold <span style="color:#b53549;">(Secret)</span></strong></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: GUIA 112% -->
+        <div id="aba-guia" class="tab-content">
+            <div class="section-wrapper">
+                <div class="container ativo">
+                    <h1>Pure Completion (112%)</h1>
+                    <p style="text-align:center; color:#728290; margin-bottom: 30px;" data-i18n="guia-subtitle">O limite absoluto de Hollow Knight, adicionado pelas atualizações gratuitas. Para a conquista, atinja a marca e termine o jogo!</p>
+                    
+                    <div class="info-box" id="box-sense">
+                        <strong>Como ver sua porcentagem:</strong> Após obter a habilidade <em>World Sense</em> (Percepção do Mundo) no Templo do Ovo Negro, sua taxa de conclusão aparecerá no menu de inventário e nas telas de save.
+                    </div>
+
+                    <!-- 1. CHEFES OBRIGATÓRIOS -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t1">1. Chefes Obrigatórios (14% no Total)</h2>
+                        <p style="color:#717e8a; font-size:0.85rem; margin-top:-5px; margin-bottom:15px;" data-i18n="g-d1">Cada grande chefe listado abaixo concede exatamente 1%. </p>
+                        <div class="badge-list">
+                            <span class="badge-item">False Knight</span> <span class="badge-item">Gruz Mother</span>
+                            <span class="badge-item">Brooding Mawlek</span> <span class="badge-item">Hornet (Caminho Verde)</span>
+                            <span class="badge-item">Mantis Lords</span> <span class="badge-item">Soul Master</span>
+                            <span class="badge-item">Dung Defender</span> <span class="badge-item">Broken Vessel</span>
+                            <span class="badge-item">The Collector</span> <span class="badge-item">Nosk</span>
+                            <span class="badge-item">Traitor Lord</span> <span class="badge-item">Uumuu</span>
+                            <span class="badge-item">Watcher Knight</span> <span class="badge-item">Hornet (Borda do Reino)</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. SONHADORES -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t2">2. Os Sonhadores (3% no Total)</h2>
+                        <p style="color:#717e8a; font-size:0.85rem; margin-top:-5px; margin-bottom:15px;" data-i18n="g-d2">Romper o selo físico de cada um dos três grandes sacrificados adiciona 1.</p>
+                        <div class="badge-list">
+                            <span class="badge-item">Lurien, o Vigia</span>
+                            <span class="badge-item">Monomon, a Erudita</span>
+                            <span class="badge-item">Herrah, a Fera</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. GUERREIROS DOS SONHOS -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t3">3. Guerreiros dos Sonhos (7% no Total)</h2>
+                        <p style="color:#717e8a; font-size:0.85rem; margin-top:-5px; margin-bottom:15px;" data-i18n="g-d3">Derrotar os fantasmas de guerreiros antigos usando o Ferrão dos Sonhos (1% cada).</p>
+                        <div class="badge-list">
+                            <span class="badge-item">Elder Hu</span> <span class="badge-item">Gorb</span>
+                            <span class="badge-item">Xero</span> <span class="badge-item">No Eyes</span>
+                            <span class="badge-item">Marmu</span> <span class="badge-item">Galien</span>
+                            <span class="badge-item">Markoth</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. COLISEU DOS TOLOS -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t4">4. Coliseu dos Tolos (3% no Total)</h2>
+                        <p style="color:#717e8a; font-size:0.85rem; margin-top:-5px; margin-bottom:15px;" data-i18n="g-d4">Sobreviva às provações extremas encontradas no topo da Borda do Reino (1% por nível).</p>
+                        <div class="badge-list">
+                            <span class="badge-item">Trial of the Warrior (Provação do Guerreiro)</span>
+                            <span class="badge-item">Trial of the Conqueror (Provação do Conquistador)</span>
+                            <span class="badge-item">Trial of the Fool (Provação do Tolo)</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. EQUIPAMENTOS DE MOVIMENTAÇÃO -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t5">5. Equipamentos de Movimentação (14% no Total)</h2>
+                        <div class="check-item">
+                            <img src="Mothwing_Cloak.png" class="check-thumb" alt="Dash">
+                            <div class="check-texto">
+                                <span class="check-badge">2%</span>
+                                <h4 data-i18n="item1-t">Manto de Asa de Mariposa (Dash)</h4>
+                                <p data-i18n="item1-d">Caminho Verde - Soltado pela Hornet.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <img src="Mantis_Claw.png" class="check-thumb" alt="Garra">
+                            <div class="check-texto">
+                                <span class="check-badge">2%</span>
+                                <h4 data-i18n="item2-t">Garra de Louva-a-deus (Escalar)</h4>
+                                <p data-i18n="item2-d">Vila dos Louva-a-deus nos Paramos Fúngicos.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <img src="Crystal_Heart_Art.png" class="check-thumb" alt="Coração">
+                            <div class="check-texto">
+                                <span class="check-badge">2%</span>
+                                <h4 data-i18n="item3-t">Coração de Cristal (Super Dash)</h4>
+                                <p data-i18n="item3-d">Encontrado nos Picos de Cristal profundo.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <img src="Monarch_Wings.png" class="check-thumb" alt="Asas">
+                            <div class="check-texto">
+                                <span class="check-badge">2%</span>
+                                <h4 data-i18n="item4-t">Asas do Monarca (Pulo Duplo)</h4>
+                                <p data-i18n="item4-d">Bacia Antiga - Requer derrotar o Receptáculo Perdido.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <img src="Lagrima_Isma.png" class="check-thumb" alt="Lágrima">
+                            <div class="check-texto">
+                                <span class="check-badge">2%</span>
+                                <h4 data-i18n="item5-t">Lágrima de Isma (Imunidade a Ácido)</h4>
+                                <p data-i18n="item5-d">Escondida nas Hidrovias Reais.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <img src="Kings_Brand.png" class="check-thumb" alt="Marca">
+                            <div class="check-texto">
+                                <span class="check-badge">2%</span>
+                                <h4 data-i18n="item6-t">Marca do Rei</h4>
+                                <p data-i18n="item6-d">Obtida na Casca do Inseto Gigante na Borda do Reino.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <img src="Shade_Cloak.png" class="check-thumb" alt="Manto Sombrio">
+                            <div class="check-texto">
+                                <span class="check-badge">2%</span>
+                                <h4 data-i18n="item7-t">Manto Sombrio (Atravessar Barreiras)</h4>
+                                <p data-i18n="item7-d">Localizado no Abismo após abrir a porta com a Marca do Rei.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. FEITIÇOS -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t6">6. Feitiços e Suas Evoluções (6% no Total)</h2>
+                        <p style="color:#717e8a; font-size:0.85rem; margin-top:-5px; margin-bottom:15px;" data-i18n="g-d6">Cada magia base e sua contraparte sombria somam 1% cada no jogo.</p>
+                        <div class="badge-list">
+                            <span class="badge-item">Espírito Vingativo</span> <span class="badge-item">Alma Sombria</span>
+                            <span class="badge-item">Mergulho Desolador</span> <span class="badge-item">Escuridão Descendente</span>
+                            <span class="badge-item">Espectros Uivantes</span> <span class="badge-item">Grito do Abismo</span>
+                        </div>
+                    </div>
+
+                    <!-- 7. MELHORIAS DO FERRÃO -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t7">7. Forja e Melhorias do Ferrão (4% no Total)</h2>
+                        <p style="color:#717e8a; font-size:0.85rem; margin-top:-5px; margin-bottom:15px;" data-i18n="g-d7">Leve Minérios Pálidos e Geos ao Ferreiro de Pregos até atingir a arma suprema.</p>
+                        <div class="badge-list">
+                            <span class="badge-item">Sharpened Nail (Ferrão Afiado) - 1%</span>
+                            <span class="badge-item">Channelled Nail (Ferrão Canalizado) - 1%</span>
+                            <span class="badge-item">Coiled Nail (Ferrão Espiralado) - 1%</span>
+                            <span class="badge-item">Pure Nail (Ferrão Puro) - 1%</span>
+                        </div>
+                    </div>
+
+                    <!-- 8. ARTES DO FERRÃO -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t8">8. Artes do Ferrão (3% no Total)</h2>
+                        <div class="badge-list">
+                            <span class="badge-item">Great Slash (Grande Corte) - 1%</span>
+                            <span class="badge-item">Dash Slash (Corte com Investida) - 1%</span>
+                            <span class="badge-item">Cyclone Slash (Corte Ciclone) - 1%</span>
+                        </div>
+                    </div>
+
+                    <!-- 9. DREAM NAIL E ESSÊNCIA -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t9">9. Ferrão dos Sonhos e Coleta (3% no Total)</h2>
+                        <div class="check-item">
+                            <img src="Dream_Nail.png" class="check-thumb" alt="Dream Nail">
+                            <div class="check-texto">
+                                <span class="check-badge">3% Total</span>
+                                <h4 data-i18n="dream-t">Evolução com a Seer (Platô de Cinzas)</h4>
+                                <p data-i18n="dream-d">• Obter o Dream Nail base (1%)<br>• Despertar o Dream Nail coletando 1800 essências (1%)<br>• Ouvir as últimas palavras da Seer com 2400 essências (1%)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 10 E 11. FRAGMENTOS -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t10">10 & 11. Fragmentos Vitais (7% no Total)</h2>
+                        <div class="check-item">
+                            <img src="Mask-Shard.png" class="check-thumb" alt="Máscara">
+                            <div class="check-texto">
+                                <span class="check-badge">4% Total</span>
+                                <h4 data-i18n="frag1-t">Coletar todos os 16 Fragmentos de Máscara</h4>
+                                <p data-i18n="frag1-d">Garante a saúde máxima do herói.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <img src="Vessel_Shard.png" class="check-thumb" alt="Receptáculo">
+                            <div class="check-texto">
+                                <span class="check-badge">3% Total</span>
+                                <h4 data-i18n="frag2-t">Coletar todos os 9 Fragmentos de Receptáculo de Alma</h4>
+                                <p data-i18n="frag2-d">Maximiza o estoque secundário de foco/alma.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 12. AMULETOS -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="g-t12">12. Coleção Completa de Amuletos (36% no Total)</h2>
+                        <p style="color:#717e8a; font-size:0.85rem; margin-top:-5px; margin-bottom:15px;" data-i18n="g-d12">Cada um dos 36 amuletos do jogo base vale exatamente 1%.</p>
+                        <p style="font-size:0.85rem; color:#cbd5de;" data-i18n="charm-alert">Amuletos cruciais comumente esquecidos:</p>
+                        <div class="badge-list" style="margin-bottom:15px;">
+                            <span class="badge-item">Hiveblood</span> <span class="badge-item">Grubberfly's Elegy</span>
+                            <span class="badge-item">Lifeblood Core</span> <span class="badge-item">Joni's Blessing</span>
+                            <span class="badge-item">Shape of Unn</span> <span class="badge-item">Sharp Shadow</span>
+                            <span class="badge-item">Deep Focus</span> <span class="badge-item">Quick Slash</span>
+                            <span class="badge-item">Mark of Pride</span> <span class="badge-item">Nailmaster's Glory</span>
+                            <span class="badge-item">Dream Wielder</span> <span class="badge-item">Kingsoul / Void Heart</span>
+                        </div>
+                        <a href="https://youtu.be/Iuns_efvulw?si=EZzi-pkd0P7aJpMI" target="_blank" class="video-link" data-i18n="btn-v1">Guia Localização dos Amuletos</a>
+                    </div>
+
+                    <!-- EXPANSÃO: GRIMM TROUPE -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="dlc1-t">DLC: The Grimm Troupe (+6% no Total)</h2>
+                        <p style="color:#b53549; font-size:0.85rem; margin-bottom: 15px;" data-i18n="dlc1-d">★ Importante: Banir a trupe ou completar o ritual derrotando o Rei do Pesadelo resulta na MESMA porcentagem. Não há risco de perder o progresso.</p>
+                        <div class="badge-list" style="margin-bottom:20px;">
+                            <span class="badge-item">Amuleto: Dreamshield (1%)</span>
+                            <span class="badge-item">Amuleto: Sprintmaster (1%)</span>
+                            <span class="badge-item">Amuleto: Weaversong (1%)</span>
+                            <span class="badge-item">Amuleto: Grimmchild OU Carefree Melody (1%)</span>
+                            <span class="badge-item">Vencer o Mestre Grimm (1%)</span>
+                            <span class="badge-item">Vencer o Rei do Pesadelo Grimm OU Banir a Trupe (1%)</span>
+                        </div>
+                    </div>
+
+                    <!-- EXPANSÃO: LIFEBLOOD -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="dlc2-t">DLC: Lifeblood (+1% no Total)</h2>
+                        <div class="check-item" style="border-color: rgba(255, 255, 255, 0.08);">
+                            <img src="Hive_Knight.png" class="check-thumb" alt="Hive Knight">
+                            <div class="check-texto">
+                                <span class="check-badge" style="background:#b53549; color:#fff;">1%</span>
+                                <h4 data-i18n="dlc2-sub">Derrotar o Cavaleiro da Colmeia (Hive Knight)</h4>
+                                <p data-i18n="dlc2-desc">Localizado nas profundezas douradas da Colmeia.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXPANSÃO: GODMASTER -->
+                    <div class="sub-secao">
+                        <h2 data-i18n="dlc3-t">DLC: Godmaster (+5% no Total)</h2>
+                        <div class="badge-list" style="margin-bottom: 15px;">
+                            <span class="badge-item">Encontrar o Godtuner (Sintonizador de Deuses) - 1%</span>
+                            <span class="badge-item">Completar o Panteão do Mestre (P1) - 1%</span>
+                            <span class="badge-item">Completar o Panteão do Artista (P2) - 1%</span>
+                            <span class="badge-item">Completar o Panteão do Sábio (P3) - 1%</span>
+                            <span class="badge-item">Completar o Panteão do Cavaleiro (P4) - 1%</span>
+                        </div>
+                        <a href="https://youtu.be/1zRSXmjqAFk?si=Tgg_Yu4f4cXaitjN" target="_blank" class="video-link" data-i18n="btn-v2">Estratégias Para os Panteões</a>
+                    </div>
+
+                    <!-- O QUE NÃO CONTA -->
+                    <div class="danger-box" style="margin-top: 40px;">
+                        <strong style="color:#b53549; display:block; margin-bottom:10px;" data-i18n="fail-t">❌ NÃO Requisitado para os 112% (Não perca tempo aqui):</strong>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap: 5px; font-size:0.85rem; color:#828f9c;" id="fail-list">
+                            <div>• Panteão de Hallownest (P5)</div>
+                            <div>• Absolute Radiance</div>
+                            <div>• Caminho da Dor (Path of Pain)</div>
+                            <div>• Diário do Caçador Completo</div>
+                            <div>• Assistir todos os Finais</div>
+                            <div>• Salão dos Deuses (Hall of Gods)</div>
+                            <div>• Chefes Radiantes</div>
+                            <div>• Encontrar todos os Grubs (lagartas)</div>
+                            <div>• Selo de Vinculação (Seal of Binding)</div>
+                            <div>• Ídolo do Vazio (Void Idol)</div>
+                        </div>
+                    </div>
+
+                    <!-- ORDEM RECOMENDADA -->
+                    <div class="sub-secao" style="background:rgba(0,0,0,0.8);" id="roadmap-box">
+                        <h2 data-i18n="road-t">Roteiro Operacional Recomendado</h2>
+                        <h4 style="color:#cbd5de; margin-bottom:5px;" data-i18n="road-s1">Passo 1: Do 0% ao 100% (Jogo Base)</h4>
+                        <p style="font-size:0.85rem; color:#717e8a; margin:0 0 15px 0;" data-i18n="road-d1">Varra o mapa principal. Garanta todas as movimentações, limpe os chefes padrão do mapa, colete os amuletos bases, termine o Coliseu e atravesse o Palácio Branco para transmutar o amuleto e pegar o Coração do Vazio. Conclua despertando a lâmina dos sonhos.</p>
+                        
+                        <h4 style="color:#e6cfa1; margin-bottom:5px;" data-i18n="road-s2">Passo 2: Do 100% ao 112% (Fase Avançada)</h4>
+                        <p style="font-size:0.85rem; color:#717e8a; margin:0;" data-i18n="road-d2">Inicie o ritual da Trupe do Grimm, desça até a colmeia para matar o Hive Knight e, finalmente, use o Sintonizador na Hidrovia Real para acessar o Lar dos Deuses e fechar consecutivamente os Panteões do 1 ao 4.</p>
+                    </div>
+
+                    <!-- LINKS ÚTEIS -->
+                    <div class="sub-secao" style="text-align: center;">
+                        <h2 data-i18n="links-t">Links de Referência Cartográfica</h2>
+                        <p style="font-size:0.85rem;" id="links-p"><a href="https://hollowknight.fandom.com/wiki/Completion_(Hollow_Knight)" target="_blank" class="link-externo">Checklist Oficial da Wiki (Inglês)</a> &bull; <a href="https://scripteron.github.io/hollowknight/" target="_blank" class="link-externo">Mapa Interativo de Itens</a> &bull; <a href="https://hollowknight.fandom.com/wiki/Charm" target="_blank" class="link-externo">Enciclopédia Completa de Amuletos</a></p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 4: MAPAS -->
+        <div id="aba-mapas" class="tab-content">
+            <div class="section-wrapper" id="mapas">
+                <div class="container ativo">
+                    <h1 data-i18n="map-t">Cartografia Subterrânea</h1>
+                    <p style="text-align: center; color: #728290;" data-i18n="map-d">Toque/Arraste ou passe o mouse nos mapas para inspecionar os fragmentos.</p>
+                    
+                    <div class="map-block">
+                        <h2 class="hk-title" data-i18n="map-hk-t">O Labirinto de Hallownest</h2>
+                        <p data-i18n="map-hk-d">O relevo das cavernas antigas demanda atenção absoluta. Use a lente para inspecionar as conexões entre os biomas.</p>
+                        <div class="map-zoom-container" id="zoom-hk">
+                            <div class="zoom-lens"></div>
+                            <img src="mapa hk.png" alt="Mapa Completo de Hollow Knight">
+                        </div>
+                    </div>
+
+                    <div class="map-block">
+                        <h2 class="ss-title" data-i18n="map-ss-t">A Ascensão de Pharloom</h2>
+                        <p data-i18n="map-ss-d">Diferente do anterior, as linhas estruturais de Pharloom crescem de forma vertical. Analise as câmaras detalhadamente.</p>
+                        <div class="map-zoom-container" id="zoom-ss">
+                            <div class="zoom-lens"></div>
+                            <img src="mapa hks.png" alt="Mapa Completo de Hollow Knight Silksong">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS DE INTERAÇÃO -->
+    <script>
+        const silksongSection = document.getElementById('silksong');
+        const silksongBestiario = document.getElementById('bestiario-ss');
+        const mainContent = document.getElementById('conteudo-principal');
+        const containers = document.querySelectorAll('.container');
+
+        // --- DICIONÁRIO DE TRADUÇÃO ---
+        const translations = {
+            pt: {
+                "cfg-visual": "Visual / Tema", "cfg-lang": "Idioma / Lang",
+                "opt-misto": "Padrão / Misto", "opt-azul": "Janela Azul (HK)", "opt-vermelha": "Janela Vermelha (SS)",
+                "menu-title": "Menu", "btn-historia": "História", "btn-bestiario": "Personagens & Bosses", "btn-guia": "Guia 112%", "btn-mapas": "Mapas",
+                "hk-desc": "Adentre as profundezas de um reino arruinado de insetos e heróis, envolto em mistério e melancolia.",
+                "hk-sub1": "Diário de Bordo", "hk-li1": "Sua habilidade atual é claramente 0. Afinal, estamos falando de um jogo que exige 112% de foco e alma, se é que me entende.",
+                "hk-li2": "Desbrave caminhos esquecidos e enfrente chefes impiedosos.", "hk-li3": "Perca seus geos, sinta a raiva profunda e tente não quebrar o seu controle.",
+                "hk-sub2": "Visões do Vazio", "hk-sub3": "O Chamado do Inseto", "btn-link-hk": "DESÇA AO VAZIO",
+                "ss-desc": "Suba até o topo de um reino governado pela seda e pela música. Uma nova terra de mistérios e melodias perigosas aguarda Hornet.",
+                "ss-sub1": "Crônicas da Agulha", "ss-li1": "Controle Hornet, a princesa protetora de Hallownest, agora em uma jornada de sobrevivência e ascensão.",
+                "ss-li2": "Cumpra missões para os habitantes locais e crie ferramentas letais usando os materiais do reino.",
+                "ss-li3": "Grite \"SHAW!\" a cada investida acrobática e descubra segredos tecidos em fios carmesins.",
+                "ss-sub2": "Fiapos de Esperança", "ss-sub3": "A Canção da Seda", "btn-link-ss": "SIGA A MÚSICA",
+                "best-hk-subtitle": "Figuras lendárias, viajantes e as ameaças esquecidas que habitam o antigo reino subterrâneo.",
+                "best-hk-title1": "🗡️ Personagens Principais", "best-hk-title2": "👑 Todos os Chefes de Hallownest",
+                "best-ss-subtitle": "As tecelãs de seda, acordes musicais perigosos e os guardiões do reino da canção.",
+                "best-ss-title1": "🕸️ Personagens Conhecidos", "best-ss-title2": "⚔️ Todos os Chefes Conhecidos",
+                "char1": "O receptáculo vazio guiado pelo Vazio.", "char2": "A protetora letal armada com agulha e linha.", "char3": "O receptáculo escolhido, corrompido pela praga.", "char4": "A antiga deusa da luz e fonte da infecção.", "char5": "O monarca pálido que fundou Hallownest.", "char6": "A rainha de Hallownest, isolada em seus jardins.", "char7": "Um explorador amnésico de mente afiada.", "char8": "Um guerreiro arrogante de glórias imaginárias.", "char9": "O idoso acolhedor que guarda a superfície de Dirtmouth.", "char10": "O destemido cartógrafo das profundezas.", "char11": "Ex-guerreira e lojista de mapas em Dirtmouth.", "char12": "Uma jovem resgatada que busca por heróis.", "char13": "O pequeno comerciante com o passado de um mestre.", "char14": "Um guerreiro orgulhoso em busca do Coliseu.", "char15": "Uma valente lutadora vinda de terras distantes.", "char16": "A última sobrevivente da Tribo das Mariposas.", "char17": "O eremita que cataloga todas as feras do reino.", "char18": "A misteriosa criatura que invoca sua sombra.", "char19": "Membro da trupe que torna amuletos inquebráveis.", "char20": "O mestre coreógrafo do Circo do Pesadelo.", "char21": "Uma gigantesca e antiga lagarta intelectual.", "char22": "A \"confiável\" banqueira de Hallownest.",
+                "sschar1": "A princesa exilada em busca de sua ascensão.", "sschar2": "Uma esgrimista habilidosa e rival perigosa.", "sschar3": "Um peregrino fofo carregando fardos pesados.", "sschar4": "Uma guerreira e mapeadora que busca seu mestre.", "sschar5": "Um artista extravagante e mestre de palco.", "sschar6": "Um aventureiro inquieto que viaja pelas cavernas.", "sschar7": "A pequena criatura que acompanha Garmond.", "sschar8": "O eterno e leal protetor do santuário oculto.", "sschar9": "A lendária figura matriarcal tecida em fios.",
+                "guia-subtitle": "O limite absoluto de Hollow Knight, adicionado pelas atualizações gratuitas. Para a conquista, atinja a marca e termine o jogo!",
+                "box-sense": "<strong>Como ver sua porcentagem:</strong> Após obter a habilidade <em>World Sense</em> (Percepção do Mundo) no Templo do Ovo Negro, sua taxa de conclusão aparecerá no menu de inventário e nas telas de save.",
+                "g-t1": "1. Chefes Obrigatórios (14% no Total)", "g-d1": "Cada grande chefe listado abaixo concede exatamente 1%.",
+                "g-t2": "2. Os Sonhadores (3% no Total)", "g-d2": "Romper o selo físico de cada um dos três grandes sacrificados adiciona 1.",
+                "g-t3": "3. Guerreiros dos Sonhos (7% no Total)", "g-d3": "Derrotar os fantasmas de guerreiros antigos usando o Ferrão dos Sonhos (1% cada).",
+                "g-t4": "4. Coliseu dos Tolos (3% no Total)", "g-d4": "Sobreviva às provações extremas encontradas no topo da Borda do Reino (1% por nível).",
+                "g-t5": "5. Equipamentos de Movimentação (14% no Total)",
+                "item1-t": "Manto de Asa de Mariposa (Dash)", "item1-d": "Caminho Verde - Soltado pela Hornet.",
+                "item2-t": "Garra de Louva-a-deus (Escalar)", "item2-d": "Vila dos Louva-a-deus nos Paramos Fúngicos.",
+                "item3-t": "Coração de Cristal (Super Dash)", "item3-d": "Encontrado nos Picos de Cristal profundo.",
+                "item4-t": "Asas do Monarca (Pulo Duplo)", "item4-d": "Bacia Antiga - Requer derrotar o Receptáculo Perdido.",
+                "item5-t": "Lágrima de Isma (Imunidade a Ácido)", "item5-d": "Escondida nas Hidrovias Reais.",
+                "item6-t": "Marca do Rei", "item6-d": "Obtida na Casca do Inseto Gigante na Borda do Reino.",
+                "item7-t": "Manto Sombrio (Atravessar Barreiras)", "item7-d": "Localizado no Abismo após abrir a porta com a Marca do Rei.",
+                "g-t6": "6. Feitiços e Suas Evoluções (6% no Total)", "g-d6": "Cada magia base e sua contraparte sombria somam 1% cada no jogo.",
+                "g-t7": "7. Forja e Melhorias do Ferrão (4% no Total)", "g-d7": "Leve Minérios Pálidos e Geos ao Ferreiro de Pregos até atingir a arma suprema.",
+                "g-t8": "8. Artes do Ferrão (3% no Total)", "g-t9": "9. Ferrão dos Sonhos e Coleta (3% no Total)",
+                "dream-t": "Evolução com a Seer (Platô de Cinzas)", "dream-d": "• Obter o Dream Nail base (1%)<br>• Despertar o Dream Nail coletando 1800 essências (1%)<br>• Ouvir as últimas palavras da Seer com 2400 essências (1%)",
+                "g-t10": "10 & 11. Fragmentos Vitais (7% no Total)", "frag1-t": "Coletar todos os 16 Fragmentos de Máscara", "frag1-d": "Garante a saúde máxima do herói.",
+                "frag2-t": "Coletar todos os 9 Fragmentos de Receptáculo de Alma", "frag2-d": "Maximiza o estoque secundário de foco/alma.",
+                "g-t12": "12. Coleção Completa de Amuletos (36% no Total)", "g-d12": "Cada um dos 36 amuletos do jogo base vale exatamente 1%.",
+                "charm-alert": "Amuletos cruciais comumente esquecidos:", "btn-v1": "Guia Localização dos Amuletos",
+                "dlc1-t": "DLC: The Grimm Troupe (+6% no Total)", "dlc1-d": "★ Importante: Banir a trupe ou completar o ritual derrotando o Rei do Pesadelo Grimm resulta na MESMA porcentagem. Não há risco de perder o progresso.",
+                "dlc2-t": "DLC: Lifeblood (+1% no Total)", "dlc2-sub": "Derrotar o Cavaleiro da Colmeia (Hive Knight)", "dlc2-desc": "Localizado nas profundezas douradas da Colmeia.",
+                "dlc3-t": "DLC: Godmaster (+5% no Total)", "btn-v2": "Estratégias Para os Panteões",
+                "fail-t": "❌ NÃO Requisitado para os 112% (Não perca tempo aqui):",
+                "fail-list": "<div>• Panteão de Hallownest (P5)</div><div>• Absolute Radiance</div><div>• Caminho da Dor (Path of Pain)</div><div>• Diário do Caçador Completo</div><div>• Assistir todos os Finais</div><div>• Salão dos Deuses (Hall of Gods)</div><div>• Chefes Radiantes</div><div>• Encontrar todos os Grubs (lagartas)</div><div>• Selo de Vinculação (Seal of Binding)</div><div>• Ídolo do Vazio (Void Idol)</div>",
+                "road-t": "Roteiro Operacional Recomendado", "road-s1": "Passo 1: Do 0% ao 100% (Jogo Base)", "road-d1": "Varra o mapa principal. Garanta todas as movimentações, limpe os chefes padrão do mapa, colete os amuletos bases, termine o Coliseu e atravesse o Palácio Branco para transmutar o amuleto e pegar o Coração do Vazio. Conclua despertando a lâmina dos sonhos.",
+                "road-s2": "Passo 2: Do 100% ao 112% (Fase Avançada)", "road-d2": "Inicie o ritual da Trupe do Grimm, desça até a colmeia para matar o Hive Knight e, finalmente, use o Sintonizador na Hidrovia Real para acessar o Lar dos Deuses e fechar consecutivamente os Panteões do 1 ao 4.",
+                "links-t": "Links de Referência Cartográfica", "links-p": "<a href='https://hollowknight.fandom.com/wiki/Completion_(Hollow_Knight)' target='_blank' class='link-externo'>Checklist Oficial da Wiki (Inglês)</a> &bull; <a href='https://scripteron.github.io/hollowknight/' target='_blank' class='link-externo'>Mapa Interativo de Itens</a> &bull; <a href='https://hollowknight.fandom.com/wiki/Charm' target='_blank' class='link-externo'>Enciclopédia Completa de Amuletos</a>",
+                "map-t": "Cartografia Subterrânea", "map-d": "Toque/Arraste ou passe o mouse nos mapas para inspecionar os fragmentos.",
+                "map-hk-t": "O Labirinto de Hallownest", "map-hk-d": "O relevo das cavernas antigas demanda atenção absoluta. Use a lente para inspecionar as conexões entre os biomas.",
+                "map-ss-t": "A Ascensão de Pharloom", "map-ss-d": "Diferente do anterior, as linhas estruturais de Pharloom crescem de forma vertical. Analise as câmaras detalhadamente."
+            },
+            en: {
+                "cfg-visual": "Visual / Theme", "cfg-lang": "Language / Lang",
+                "opt-misto": "Default / Mixed", "opt-azul": "Blue Window (HK)", "opt-vermelha": "Red Window (SS)",
+                "menu-title": "Menu", "btn-historia": "Lore", "btn-bestiario": "Characters & Bosses", "btn-guia": "112% Guide", "btn-mapas": "Maps",
+                "hk-desc": "Descend into the depths of a ruined kingdom of insects and heroes, shrouded in mystery and melancholy.",
+                "hk-sub1": "Logbook", "hk-li1": "Your current skill is clearly 0. After all, we are talking about a game that demands 112% focus and soul, if you catch my drift.",
+                "hk-li2": "Uncover forgotten paths and confront merciless bosses.", "hk-li3": "Lose your geos, feel the deep rage and try not to break your controller.",
+                "hk-sub2": "Visions of the Void", "hk-sub3": "The Bug's Call", "btn-link-hk": "DESCEND INTO THE VOID",
+                "ss-desc": "Ascend to the peak of a haunted kingdom ruled by silk and song. A whole new land of mystery and deadly melodies awaits Hornet.",
+                "ss-sub1": "Chronicles of the Needle", "ss-li1": "Control Hornet, the protective princess of Hallownest, now on a journey of survival and ascension.",
+                "ss-li2": "Fulfill quests for locals and craft lethal tools using materials found within the kingdom.",
+                "ss-li3": "Shout \"SHAW!\" with every acrobatic strike and uncover secrets woven into crimson threads.",
+                "ss-sub2": "Shreds of Hope", "ss-sub3": "The Silk Song", "btn-link-ss": "FOLLOW THE MUSIC",
+                "best-hk-subtitle": "Legendary figures, travelers, and forgotten threats that dwell within the ancient subterranean kingdom.",
+                "best-hk-title1": "🗡️ Main Characters", "best-hk-title2": "👑 All Bosses of Hallownest",
+                "best-ss-subtitle": "The weavers of silk, dangerous musical chords, and the keepers of the kingdom of song.",
+                "best-ss-title1": "🕸️ Known Characters", "best-ss-title2": "⚔️ All Known Bosses",
+                "char1": "The empty vessel guided by the Void.", "char2": "The lethal protector armed with needle and thread.", "char3": "The chosen vessel, corrupted by the infection.", "char4": "The ancient goddess of light and source of the plague.", "char5": "The pale monarch who founded Hallownest.", "char6": "The queen of Hallownest, isolated within her gardens.", "char7": "An amnesiac explorer with a sharp mind.", "char8": "An arrogant warrior boasting of imaginary glories.", "char9": "The welcoming elder guarding the surface of Dirtmouth.", "char10": "The fearless cartographer of the depths.", "char11": "Former warrior and map shopkeeper in Dirtmouth.", "char12": "A rescued young bug looking for heroes.", "char13": "The small merchant with the past of a master.", "char14": "A proud warrior searching for the Colosseum.", "char15": "A brave fighter from distant lands.", "char16": "The last survivor of the Moth Tribe.", "char17": "The hermit cataloging all the beasts of the kingdom.", "char18": "The mysterious creature that summons your shade.", "char19": "Member of the troupe who makes charms unbreakable.", "char20": "The master choreographer of the Nightmare Troupe.", "char21": "A massive, ancient intellectual caterpillar.", "char22": "The \"trustworthy\" banker of Hallownest.",
+                "sschar1": "The exiled princess seeking her ascension.", "sschar2": "A highly skilled fencer and dangerous rival.", "sschar3": "A cute pilgrim carrying heavy burdens.", "sschar4": "A warrior and mapper tracking down her master.", "sschar5": "An extravagant artist and stage master.", "sschar6": "A restless adventurer traveling through the caves.", "sschar7": "The tiny creature accompanying Garmond.", "sschar8": "The eternal and loyal protector of the hidden shrine.", "sschar9": "The legendary matriarchal figure woven in silk threads.",
+                "guia-subtitle": "The absolute limit of Hollow Knight, added through free content updates. To earn the achievement, reach the mark and finish the game!",
+                "box-sense": "<strong>How to check your percentage:</strong> After acquiring the <em>World Sense</em> ability at the Temple of the Black Egg, your completion rate will show on the inventory menu and save screens.",
+                "g-t1": "1. Mandatory Bosses (14% Total)", "g-d1": "Each major boss listed below awards exactly 1%.",
+                "g-t2": "2. The Dreamers (3% Total)", "g-d2": "Breaking the physical seal of each of the three sacrificial dreamers adds 1%.",
+                "g-t3": "3. Dream Warriors (7% Total)", "g-d3": "Defeat the ghosts of ancient warriors using the Dream Nail (1% each).",
+                "g-t4": "4. Colosseum of the Fools (3% Total)", "g-d4": "Survive the extreme trials found at the peak of Kingdom's Edge (1% per tier).",
+                "g-t5": "5. Movement Equipment (14% Total)",
+                "item1-t": "Mothwing Cloak (Dash)", "item1-d": "Greenpath - Dropped by Hornet.",
+                "item2-t": "Mantis Claw (Wall Climb)", "item2-d": "Mantis Village inside Fungal Wastes.",
+                "item3-t": "Crystal Heart (Super Dash)", "item3-d": "Found deep inside Crystal Peak.",
+                "item4-t": "Monarch Wings (Double Jump)", "item4-d": "Ancient Basin - Requires defeating Lost Kin.",
+                "item5-t": "Isma's Tear (Acid Immunity)", "item5-d": "Hidden within Royal Waterways.",
+                "item6-t": "King's Brand", "item6-d": "Obtained at the Cast-Off Shell in Kingdom's Edge.",
+                "item7-t": "Shade Cloak (Shadow Dash)", "item7-d": "Located in the Abyss after opening the gate with the King's Brand.",
+                "g-t6": "6. Spells & Upgrades (6% Total)", "g-d6": "Each base spell and its void version adds 1% to your total.",
+                "g-t7": "7. Nail Upgrades (4% Total)", "g-d7": "Bring Pale Ore and Geo to the Nailsmith until reaching the ultimate weapon.",
+                "g-t8": "8. Nail Arts (3% Total)", "g-t9": "9. Dream Nail & Coleta (3% Total)",
+                "dream-t": "Seer Progress Rewards", "dream-d": "• Acquire base Dream Nail (1%)<br>• Awaken the Dream Nail by gathering 1800 essence (1%)<br>• Hear the Seer's final words at 2400 essence (1%)",
+                "g-t10": "10 & 11. Vital Shards (7% Total)", "frag1-t": "Collect all 16 Mask Shards", "frag1-d": "Grants maximum health to the hero.",
+                "frag2-t": "Collect all 9 Soul Vessel Shards", "frag2-d": "Maximizes reserve soul vessel storage.",
+                "g-t12": "12. Full Charm Collection (36% Total)", "g-d12": "Each of the 36 base charms counts for exactly 1%.",
+                "charm-alert": "Crucial charms commonly overlooked:", "btn-v1": "Charms Location Guide",
+                "dlc1-t": "DLC: The Grimm Troupe (+6% Total)", "dlc1-d": "★ Important: Banish the Troupe or finish the ritual by defeating Nightmare King Grimm yields the EXACT same completion percentage.",
+                "dlc2-t": "DLC: Lifeblood (+1% Total)", "dlc2-sub": "Defeat Hive Knight", "dlc2-desc": "Located inside the deep golden chambers of The Hive.",
+                "dlc3-t": "DLC: Godmaster (+5% Total)", "btn-v2": "Pantheons Strategy Guide",
+                "fail-t": "❌ NOT Required for 112% (Do not waste time here):",
+                "fail-list": "<div>• Pantheon of Hallownest (P5)</div><div>• Absolute Radiance</div><div>• Path of Pain</div><div>• Completed Hunter's Journal</div><div>• Seeing all Endings</div><div>• Hall of Gods</div><div>• Radiant Bosses</div><div>• Finding all Grubs</div><div>• Seal of Binding</div><div>• Void Idol</div>",
+                "road-t": "Recommended Completion Route", "road-s1": "Step 1: 0% to 100% (Base Game)", "road-d1": "Clear out the main map. Grab all movement unlocks, defeat base bosses, clear the Colosseum, and travel across White Palace to transform your charm into Void Heart. Awaken the dream nail to conclude.",
+                "road-s2": "Step 2: 100% to 112% (Endgame)", "road-d2": "Initiate the Grimm Troupe ritual, drop down to the Hive to kill Hive Knight, and finally use the Godtuner in Royal Waterways to access Godhome and beat Pantheons 1 through 4.",
+                "links-t": "Map Reference Links", "links-p": "<a href='https://hollowknight.fandom.com/wiki/Completion_(Hollow_Knight)' target='_blank' class='link-externo'>Official Wiki Checklist</a> &bull; <a href='https://scripteron.github.io/hollowknight/' target='_blank' class='link-externo'>Interactive Item Map</a> &bull; <a href='https://hollowknight.fandom.com/wiki/Charm' target='_blank' class='link-externo'>Charms Encyclopedia</a>",
+                "map-t": "Subterranean Cartography", "map-d": "Tap/Drag or hover over the maps to inspect fragments.",
+                "map-hk-t": "The Maze of Hallownest", "map-hk-d": "The structural layout of ancient caverns demands focus. Use the lens to map biomes boundaries.",
+                "map-ss-t": "The Ascent of Pharloom", "map-ss-d": "Unlike Hallownest, Pharloom layouts progress vertically. Inspect its chambers thoroughly."
+            }
+        };
+
+        let currentLang = localStorage.getItem('hk_lang') || 'pt';
+        let currentVisual = localStorage.getItem('hk_visual') || 'misto';
+
+        function toggleConfigPanel() {
+            document.getElementById('config-panel').classList.toggle('show');
+        }
+
+        function setVisualMode(mode) {
+            currentVisual = mode;
+            localStorage.setItem('hk_visual', mode);
+            
+            // Limpa classes anteriores
+            document.body.classList.remove('visual-azul', 'visual-vermelha');
+            document.querySelectorAll('[id^="opt-"]').forEach(btn => btn.classList.remove('active'));
+            
+            // Aplica o novo tema
+            document.getElementById(`opt-${mode}`).classList.add('active');
+            if(mode === 'azul') {
+                document.body.classList.add('visual-azul');
+            } else if(mode === 'vermelha') {
+                document.body.classList.add('visual-vermelha');
+            }
+            gerenciarScroll();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('hk_lang', lang);
+            
+            document.querySelectorAll('[id^="lang-"]').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`lang-${lang}`).classList.add('active');
+            
+            // Traduz elementos estruturais marcados
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if(translations[lang][key]) {
+                    element.innerText = translations[lang][key];
+                }
+            });
+
+            // Traduções complexas de blocos de HTML específicos
+            if(lang === 'en') {
+                document.getElementById('box-sense').innerHTML = "<strong>How to check your percentage:</strong> After acquiring the <em>World Sense</em> ability at the Temple of the Black Egg, your completion rate will show on the inventory menu and save screens.";
+                document.getElementById('fail-list').innerHTML = "<div>• Pantheon of Hallownest (P5)</div><div>• Absolute Radiance</div><div>• Path of Pain</div><div>• Completed Hunter's Journal</div><div>• Seeing all Endings</div><div>• Hall of Gods</div><div>• Radiant Bosses</div><div>• Finding all Grubs</div><div>• Seal of Binding</div><div>• Void Idol</div>";
+                document.getElementById('links-p').innerHTML = "<a href='https://hollowknight.fandom.com/wiki/Completion_(Hollow_Knight)' target='_blank' class='link-externo'>Official Wiki Checklist</a> &bull; <a href='https://scripteron.github.io/hollowknight/' target='_blank' class='link-externo'>Interactive Item Map</a> &bull; <a href='https://hollowknight.fandom.com/wiki/Charm' target='_blank' class='link-externo'>Charms Encyclopedia</a>";
+            } else {
+                document.getElementById('box-sense').innerHTML = "<strong>Como ver sua porcentagem:</strong> Após obter a habilidade <em>World Sense</em> (Percepção do Mundo) no Templo do Ovo Negro, sua taxa de conclusão aparecerá no menu de inventário e nas telas de save.";
+                document.getElementById('fail-list').innerHTML = "<div>• Panteão de Hallownest (P5)</div><div>• Absolute Radiance</div><div>• Caminho da Dor (Path of Pain)</div><div>• Diário do Caçador Completo</div><div>• Assistir todos os Finais</div><div>• Salão dos Deuses (Hall of Gods)</div><div>• Chefes Radiantes</div><div>• Encontrar todos os Grubs (lagartas)</div><div>• Selo de Vinculação (Seal of Binding)</div><div>• Ídolo do Vazio (Void Idol)</div>";
+                document.getElementById('links-p').innerHTML = "<a href='https://hollowknight.fandom.com/wiki/Completion_(Hollow_Knight)' target='_blank' class='link-externo'>Checklist Oficial da Wiki (Inglês)</a> &bull; <a href='https://scripteron.github.io/hollowknight/' target='_blank' class='link-externo'>Mapa Interativo de Itens</a> &bull; <a href='https://hollowknight.fandom.com/wiki/Charm' target='_blank' class='link-externo'>Enciclopédia Completa de Amuletos</a>";
+            }
+        }
+
+        // --- INICIALIZAÇÃO CONFIGURAÇÕES SALVAS ---
+        setVisualMode(currentVisual);
+        setLanguage(currentLang);
+
+
+        function mudarAba(nomeAba) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active-tab'));
+            document.body.classList.remove('tema-silksong');
+
+            if (nomeAba === 'historia') {
+                document.getElementById('aba-historia').classList.add('active-tab');
+                document.getElementById('btn-historia').classList.add('active');
+                gerenciarScroll(); 
+            } else if (nomeAba === 'bestiario') {
+                document.getElementById('aba-bestiario').classList.add('active-tab');
+                document.getElementById('btn-bestiario').classList.add('active');
+                gerenciarScroll();
+            } else if (nomeAba === 'guia') {
+                document.getElementById('aba-guia').classList.add('active-tab');
+                document.getElementById('btn-guia').classList.add('active');
+            } else if (nomeAba === 'mapas') {
+                document.getElementById('aba-mapas').classList.add('active-tab');
+                document.getElementById('btn-mapas').classList.add('active');
+            }
+            
+            if(window.innerWidth > 820) {
+                mainContent.scrollTop = 0;
+            } else {
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }
+        }
+
+        function gerenciarScroll() {
+            // Se temas estáticos estiverem ligados, ignora transições de rolagem de fundo
+            if(currentVisual !== 'misto') return;
+
+            const scrollPos = (window.innerWidth > 820) ? mainContent.scrollTop : window.scrollY;
+            const windowHeight = window.innerHeight;
+            
+            if (document.getElementById('aba-historia').classList.contains('active-tab') && silksongSection) {
+                const triggerFundo = silksongSection.offsetTop - (windowHeight / 1.5);
+                if (scrollPos >= triggerFundo) {
+                    document.body.classList.add('tema-silksong');
+                } else {
+                    document.body.classList.remove('tema-silksong');
+                }
+            }
+
+            if (document.getElementById('aba-bestiario').classList.contains('active-tab') && silksongBestiario) {
+                const triggerFundoBestiario = silksongBestiario.offsetTop - (windowHeight / 1.5);
+                if (scrollPos >= triggerFundoBestiario) {
+                    document.body.classList.add('tema-silksong');
+                } else {
+                    document.body.classList.remove('tema-silksong');
+                }
+            }
+
+            containers.forEach(container => {
+                const containerTop = container.getBoundingClientRect().top;
+                if (containerTop < windowHeight * 0.9) {
+                    container.classList.add('ativo');
+                }
+            });
+        }
+
+        mainContent.addEventListener('scroll', gerenciarScroll);
+        window.addEventListener('scroll', gerenciarScroll);
+        gerenciarScroll();
+
+        // --- LUPA CARTOGRÁFICA REVERSA ---
+        function configurarLupa(containerId) {
+            const container = document.getElementById(containerId);
+            if(!container) return;
+            const lens = container.querySelector('.zoom-lens');
+            const img = container.querySelector('img');
+            const fZoom = 2.5;
+
+            function mover(e) {
+                lens.style.display = "block";
+                const bounds = container.getBoundingClientRect();
+                const cX = e.touches ? e.touches[0].clientX : e.clientX;
+                const cY = e.touches ? e.touches[0].clientY : e.clientY;
+                let x = cX - bounds.left; let y = cY - bounds.top;
+
+                if (x > img.width) x = img.width; if (x < 0) x = 0;
+                if (y > img.height) y = img.height; if (y < 0) y = 0;
+
+                lens.style.left = (x - (lens.offsetWidth / 2)) + 'px';
+                lens.style.top = (y - (lens.offsetHeight / 2)) + 'px';
+                lens.style.backgroundImage = `url('${img.src}')`;
+                lens.style.backgroundSize = (img.width * fZoom) + 'px ' + (img.height * fZoom) + 'px';
+                lens.style.backgroundPosition = `-${(x * fZoom) - (lens.offsetWidth / 2)}px -${(y * fZoom) - (lens.offsetHeight / 2)}px`;
+            }
+            container.addEventListener('mousemove', mover);
+            container.addEventListener('mouseleave', () => lens.style.display = "none");
+            container.addEventListener('touchmove', mover, { passive: true });
+            container.addEventListener('touchend', () => lens.style.display = "none");
+        }
+        
+        configurarLupa('zoom-hk');
+        configurarLupa('zoom-ss');
+    </script>
+</body>
+</html>
