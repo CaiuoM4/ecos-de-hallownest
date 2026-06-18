@@ -230,6 +230,17 @@
         .map-zoom-container img { margin: 0; width: 100%; height: auto; display: block; }
         .zoom-lens { position: absolute; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50%; width: 160px; height: 160px; box-shadow: 0 0 30px rgba(0, 0, 0, 0.95), inset 0 0 20px rgba(0,0,0,0.8); pointer-events: none; display: none; background-repeat: no-repeat; z-index: 10; }
 
+        /* --- PLACAR / TIER LIST ESTILO --- */
+        .scoreboard-tier { margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; display: flex; }
+        .tier-badge { width: 80px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; font-family: 'Metamorphous', serif; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); padding: 15px; flex-shrink: 0; }
+        .tier-s-plus { background: linear-gradient(135deg, #b53549 0%, #e63946 100%); }
+        .tier-s { background: #d62828; }
+        .tier-a { background: #f77f00; }
+        .tier-b { background: #fcbf49; color: #000; text-shadow: none; }
+        .tier-c { background: #eae2b7; color: #000; text-shadow: none; }
+        .tier-d { background: #4a5759; }
+        .tier-content { padding: 15px; flex: 1; background: rgba(5,8,13,0.5); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
         /* --- RESPONSIVIDADE --- */
         @media (max-width: 820px) {
             body { flex-direction: column; overflow-x: hidden; overflow-y: auto; height: auto; }
@@ -247,6 +258,8 @@
             .check-item { flex-direction: column; text-align: center; }
             .video-link { width: 100%; text-align: center; margin-top: 10px; }
             .zoom-lens { width: 130px; height: 130px; }
+            .scoreboard-tier { flex-direction: column; }
+            .tier-badge { width: 100%; padding: 8px; }
         }
 
         @keyframes pulsarHK { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.08); } 70% { box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
@@ -281,6 +294,7 @@
         <h3 data-i18n="menu-title">Menu</h3>
         <button class="nav-btn active" id="btn-historia" onclick="mudarAba('historia')" data-i18n="btn-historia">História</button>
         <button class="nav-btn" id="btn-bestiario" onclick="mudarAba('bestiario')" data-i18n="btn-bestiario">Personagens & Bosses</button>
+        <button class="nav-btn" id="btn-amuletos" onclick="mudarAba('amuletos')">Amuletos</button>
         <button class="nav-btn" id="btn-guia" onclick="mudarAba('guia')" data-i18n="btn-guia">Guia 112%</button>
         <button class="nav-btn" id="btn-mapas" onclick="mudarAba('mapas')" data-i18n="btn-mapas">Mapas</button>
     </div>
@@ -343,7 +357,7 @@
                             <div class="card-bestiario"><div class="card-info"><strong>Pale King</strong><p data-i18n="char5">O monarca pálido que fundou Hallownest.</p></div></div>
                             <div class="card-bestiario"><div class="card-info"><strong>White Lady</strong><p data-i18n="char6">A rainha de Hallownest, isolada em seus jardins.</p></div></div>
                             <div class="card-bestiario"><div class="card-info"><strong>Quirrel</strong><p data-i18n="char7">Um explorador amnésico de mente afiada.</p></div></div>
-                            <div class="card-bestiario"><div class="card-info"><strong>Zote the Mighty</strong><p data-i18n="char8">Um guerreiro arrogante de glórias imaginárias.</p></div></div>
+                            <div class="card-bestiario"><div class="card-info"><strong>Zote the Mighty</strong><p data-i18n="char8">Um guerreiro arrogant de glórias imaginárias.</p></div></div>
                             <div class="card-bestiario"><div class="card-info"><strong>Elderbug</strong><p data-i18n="char9">O idoso acolhedor que guarda a superfície de Dirtmouth.</p></div></div>
                             <div class="card-bestiario"><div class="card-info"><strong>Cornifer</strong><p data-i18n="char10">O destemido cartógrafo das profundezas.</p></div></div>
                             <div class="card-bestiario"><div class="card-info"><strong>Iselda</strong><p data-i18n="char11">Ex-guerreira e lojista de mapas em Dirtmouth.</p></div></div>
@@ -491,6 +505,451 @@
                             <div class="card-bestiario"><div class="card-info"><strong>Vold <span style="color:#b53549;">(Secret)</span></strong></div></div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA NEW: AMULETOS -->
+        <div id="aba-amuletos" class="tab-content">
+            <div class="section-wrapper">
+                <div class="container ativo">
+                    <h1>Amuletos de Hallownest <span>Centelhas de Poder</span></h1>
+                    
+                    <div class="info-box">
+                        <strong>Lore dos Amuletos:</strong> A lore dos amuletos nunca é explicada completamente no jogo. Segundo Salubra, eles são objetos únicos que possuem uma "centelha de poder tecida em seus núcleos". Alguns parecem ter sido criados pela vontade de insetos poderosos, outros foram forjados, e alguns surgiram naturalmente. A comunidade geralmente interpreta que muitos amuletos carregam os desejos, emoções ou memórias de quem os criou.
+                        <div class="badge-list" style="margin-top:10px;">
+                            <span class="badge-item">Marca do Orgulho: Louva-a-Deus</span>
+                            <span class="badge-item">Alma do Rei: Rei Pálido e Dama Branca</span>
+                            <span class="badge-item">Forma de Unn: Deusa Unn</span>
+                            <span class="badge-item">Canção das Tecelãs: Weavers</span>
+                            <span class="badge-item">Glória do Mestre: Nailmasters</span>
+                            <span class="badge-item">Brasão do Defensor: Dung Defender</span>
+                            <span class="badge-item">Filho de Grimm: Trupe Grimm</span>
+                        </div>
+                    </div>
+
+                    <!-- RECOMANÇÃO VETERANA -->
+                    <div class="sub-secao" style="background: rgba(181, 53, 73, 0.05); border-color: rgba(181, 53, 73, 0.2);">
+                        <h2 style="color: #e6cfa1;">💡 Curiosidade de Veterano</h2>
+                        <p style="font-size:0.85rem; margin:0;">A build mais usada por jogadores veteranos para Pantheon costuma ser: <strong>Força Inquebrável + Corte Rápido + Marca do Orgulho + Pedra do Xamã</strong> porque ela combina um dano físico enorme, magias fortíssimas, alcance seguro e excelente geração de SOUL.</p>
+                    </div>
+
+                    <!-- PLACAR / TIER LIST -->
+                    <div class="sub-secao">
+                        <h2>🏆 Placar Geral de Classificação</h2>
+                        
+                        <div class="scoreboard-tier">
+                            <div class="tier-badge tier-s-plus">S+</div>
+                            <div class="tier-content">
+                                <span class="badge-item" style="color:#fff; font-weight:bold;">Pedra do Xamã</span>
+                                <span class="badge-item" style="color:#fff; font-weight:bold;">Corte Rápido</span>
+                                <span class="badge-item" style="color:#fff; font-weight:bold;">Força Inquebrável</span>
+                                <span class="badge-item" style="color:#fff; font-weight:bold;">Marca do Orgulho</span>
+                                <span class="badge-item" style="color:#fff; font-weight:bold;">Torcedor de Feitiços</span>
+                            </div>
+                        </div>
+
+                        <div class="scoreboard-tier">
+                            <div class="tier-badge tier-s">S</div>
+                            <div class="tier-content">
+                                <span class="badge-item">Foco Rápido</span>
+                                <span class="badge-item">Sombra Afiada</span>
+                                <span class="badge-item">Devorador de Alma</span>
+                                <span class="badge-item">Glória do Mestre do Ferrão</span>
+                                <span class="badge-item">Canção das Larvas</span>
+                            </div>
+                        </div>
+
+                        <div class="scoreboard-tier">
+                            <div class="tier-badge tier-a">A</div>
+                            <div class="tier-content">
+                                <span class="badge-item">Ferrão Longo</span>
+                                <span class="badge-item">Forma de Unn</span>
+                                <span class="badge-item">Coração Inquebrável</span>
+                                <span class="badge-item">Mestre do Traço</span>
+                                <span class="badge-item">Escudo dos Sonhos</span>
+                            </div>
+                        </div>
+
+                        <div class="scoreboard-tier">
+                            <div class="tier-badge tier-b">B</div>
+                            <div class="tier-content">
+                                <span class="badge-item">Espinhos da Agonia</span>
+                                <span class="badge-item">Casca de Baldur</span>
+                                <span class="badge-item">Cogumelo de Esporos</span>
+                                <span class="badge-item">Sangue da Colmeia</span>
+                                <span class="badge-item">Portador dos Sonhos</span>
+                            </div>
+                        </div>
+
+                        <div class="scoreboard-tier">
+                            <div class="tier-badge tier-c">C</div>
+                            <div class="tier-content">
+                                <span class="badge-item">Golpe Pesado</span>
+                                <span class="badge-item">Núcleo de Sangue Vital</span>
+                                <span class="badge-item">Benção de Joni</span>
+                                <span class="badge-item">Ganância Inquebrável</span>
+                            </div>
+                        </div>
+
+                        <div class="scoreboard-tier">
+                            <div class="tier-badge tier-d">D</div>
+                            <div class="tier-content">
+                                <span class="badge-item">Útero Brilhante</span>
+                                <span class="badge-item">Melodia Despreocupada</span>
+                                <span class="badge-item">Alma do Rei</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BUILDS -->
+                    <div class="sub-secao">
+                        <h2>🛠️ Melhores Builds (Pantheon 5, Radiant & 112%)</h2>
+                        <div class="grid-lista">
+                            <div class="card-bestiario" style="border-left-color: #e63946;">
+                                <div class="card-info">
+                                    <strong>1. Build do Ferrão (A mais forte)</strong>
+                                    <p style="color:#fff; font-size:0.75rem; margin-bottom:5px;">Força Inquebrável | Corte Rápido | Marca do Orgulho | Corpo Firme | Ferrão Longo ou Canção das Larvas</p>
+                                    <p>Dano absurdo, alcance enorme e ataques muito velozes. Recomendado contra Pure Vessel, Sisters of Battle, NKG e Hollow Knight.</p>
+                                </div>
+                            </div>
+                            <div class="card-bestiario" style="border-left-color: #8ecae6;">
+                                <div class="card-info">
+                                    <strong>2. Build de Magia (Maior DPS)</strong>
+                                    <p style="color:#fff; font-size:0.75rem; margin-bottom:5px;">Pedra do Xamã | Torcedor de Feitiços | Devorador de Alma | Marca do Orgulho</p>
+                                    <p>Uso massivo de magias. Abyss Shriek vira uma arma nuclear e Descending Dark causa dano colossal. Ideal para Radiance, Absolute Radiance e Failed Champion.</p>
+                                </div>
+                            </div>
+                            <div class="card-bestiario">
+                                <div class="card-info">
+                                    <strong>3. Build de Sobrevivência</strong>
+                                    <p style="color:#fff; font-size:0.75rem; margin-bottom:5px;">Foco Rápido | Coração Inquebrável | Canção das Larvas | Forma de Unn</p>
+                                    <p>Cura facilitada e maior margem de erro. Excelente para iniciantes contra Traitor Lord, Nosk e Enraged Guardian.</p>
+                                </div>
+                            </div>
+                            <div class="card-bestiario">
+                                <div class="card-info">
+                                    <strong>4. Build de Sombra</strong>
+                                    <p style="color:#fff; font-size:0.75rem; margin-bottom:5px;">Sombra Afiada | Mestre do Traço | Força Inquebrável | Marca do Orgulho</p>
+                                    <p>Atravesse chefes causando dano massivo (Dashmaster bufa Sharp Shadow em +50%). Ótimo contra Traitor Lord, Pure Vessel e Hornet Sentinel.</p>
+                                </div>
+                            </div>
+                            <div class="card-bestiario">
+                                <div class="card-info">
+                                    <strong>5. Build de Nail Arts</strong>
+                                    <p style="color:#fff; font-size:0.75rem; margin-bottom:5px;">Glória do Mestre do Ferrão | Força Inquebrável | Marca do Orgulho | Corte Rápido</p>
+                                    <p>Great Slash carregado em alta velocidade matando inimigos instantaneamente. Muito usada no Coliseu dos Tolos.</p>
+                                </div>
+                            </div>
+                            <div class="card-bestiario">
+                                <div class="card-info">
+                                    <strong>6. Build das Aranhas</strong>
+                                    <p style="color:#fff; font-size:0.75rem; margin-bottom:5px;">Canção das Tecelãs | Canção das Larvas | Mestre da Corrida | Brasão do Defensor</p>
+                                    <p>Ataques e farm automáticos. As aranhas geram SOUL passivamente. Boa para exploração profunda, fraca para bosses avançados.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SINERGIAS SECRETAS -->
+                    <div class="sub-secao">
+                        <h2>✨ Sinergias Secretas (Combinações Ocultas)</h2>
+                        <ul>
+                            <li><strong>Sombra Afiada + Mestre do Traço:</strong> Sharp Shadow causa 150% do dano normal.</li>
+                            <li><strong>Mestre da Corrida + Mestre do Traço:</strong> Velocidade de movimento aumenta ainda mais.</li>
+                            <li><strong>Mestre da Corrida + Canção das Tecelãs:</strong> As aranhas ficam 50% mais rápidas.</li>
+                            <li><strong>Canção das Tecelãs + Canção das Larvas:</strong> As aranhas geram SOUL ao acertar inimigos.</li>
+                            <li><strong>Elegia da Mosca-Larva + Marca do Orgulho:</strong> Raios ficam maiores.</li>
+                            <li><strong>Elegia da Mosca-Larva + Fúria dos Caídos:</strong> Raios ficam muito mais fortes.</li>
+                            <li><strong>Fúria dos Caídos + Útero Brilhante:</strong> Minions causam mais dano.</li>
+                        </ul>
+                    </div>
+
+                    <!-- LISTA COMPLETA DOS AMULETOS -->
+                    <div class="sub-secao">
+                        <h2>📜 Inventário de Amuletos</h2>
+                        
+                        <h4 style="color:#fff; margin-bottom: 5px;">1ª Linha</h4>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>1. Bússola Caprichosa (Wayward Compass)</h4>
+                                <p>Mostra sua posição exata no mapa. Extremamente útil no início do jogo. Onde obter: Iselda em Dirtmouth.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>2. Enxame Coletor (Gathering Swarm)</h4>
+                                <p>Pequenos insetos coletam Geo automaticamente. Excelente para farmar dinheiro. Onde obter: Sly em Dirtmouth.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>3. Casca Resistente (Stalwart Shell)</h4>
+                                <p>Aumenta o tempo de invulnerabilidade após levar dano. Facilita escapar de situações perigosas. Onde obter: Sly em Dirtmouth.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>4. Captador de Alma (Soul Catcher)</h4>
+                                <p>Gera mais SOUL ao acertar inimigos. Muito útil durante quase todo o jogo. Onde obter: Ancestral Mound.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>5. Pedra do Xamã (Shaman Stone)</h4>
+                                <p>Aumenta drasticamente o dano das magias. Considerado um dos melhores amuletos do jogo. Onde obter: Salubra.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>6. Devorador de Alma (Soul Eater)</h4>
+                                <p>Gera muito mais SOUL por golpe. Excelente para builds focadas em magia. Onde obter: Resting Grounds.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>7. Mestre do Traço (Dashmaster)</h4>
+                                <p>Permite dash para baixo e reduz o tempo entre dashes. Muito usado para mobilidade. Onde obter: Fungal Wastes.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>8. Canção das Larvas (Grubsong)</h4>
+                                <p>Gera SOUL ao receber dano. Ótimo para iniciantes. Onde obter: Recompensa por salvar 10 Grubs.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>9. Elegia da Mosca-Larva (Grubberfly's Elegy)</h4>
+                                <p>Com vida cheia, seus golpes lançam projéteis. Muito forte para exploração. Onde obter: Recompensa por salvar todas as larvas.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>10. Coração Frágil (Fragile Heart)</h4>
+                                <p>Concede 2 máscaras extras. Quebra ao morrer. Onde obter: Leg Eater.</p>
+                            </div>
+                        </div>
+
+                        <h4 style="color:#fff; margin-top:20px; margin-bottom: 5px;">2ª Linha</h4>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>11. Ganância Frágil (Fragile Greed)</h4>
+                                <p>Inimigos deixam mais Geo. Quebra ao morrer. Onde obter: Leg Eater.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>12. Força Frágil (Fragile Strength)</h4>
+                                <p>Aumenta significativamente o dano do ferrão. Um dos amuletos mais fortes do jogo. Onde obter: Leg Eater.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>13. Torcedor de Feitiços (Spell Twister)</h4>
+                                <p>Magias gastam menos SOUL. Muito usado em builds mágicas. Onde obter: Soul Sanctum.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>14. Corpo Firme (Steady Body)</h4>
+                                <p>Remove o recuo ao atacar. Excelente para jogadores agressivos. Onde obter: Salubra.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>15. Golpe Pesado (Heavy Blow)</h4>
+                                <p>Empurra inimigos mais longe. Situacional contra chefes. Onde obter: Sly após entregar a chave do lojista.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>16. Corte Rápido (Quick Slash)</h4>
+                                <p>Aumenta muito a velocidade dos ataques. Um dos melhores amuletos do jogo. Onde obter: Kingdom's Edge.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>17. Ferrão Longo (Longnail)</h4>
+                                <p>Aumenta o alcance do ferrão. Simples e eficiente. Onde obter: Salubra.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>18. Marca do Orgulho (Mark of Pride)</h4>
+                                <p>Grande aumento de alcance. Favorito da maioria dos jogadores. Onde obter: Após derrotar os Mantis Lords.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>19. Fúria dos Caídos (Fury of the Fallen)</h4>
+                                <p>Com apenas 1 máscara restante, aumenta muito o dano. Muito usado em desafios. Onde obter: King's Pass.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>20. Espinhos da Agonia (Thorns of Agony)</h4>
+                                <p>Ao receber dano, gera espinhos ao redor. Bom no início do jogo. Onde obter: Greenpath.</p>
+                            </div>
+                        </div>
+
+                        <h4 style="color:#fff; margin-top:20px; margin-bottom: 5px;">3ª Linha</h4>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>21. Casca de Baldur (Baldur Shell)</h4>
+                                <p>Cria um escudo enquanto você cura. Pode quebrar temporariamente. Onde obter: Howling Cliffs.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>22. Ninho de Flukes (Flukenest)</h4>
+                                <p>Transforma Espírito Vingativo em várias larvas explosivas. Pode causar dano absurdo em curta distância. Onde obter: Ao derrotar Flukemarm.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>23. Brasão do Defensor (Defender's Crest)</h4>
+                                <p>Cria uma nuvem de odor tóxico ao redor do Cavaleiro. Possui várias sinergias especiais. Onde obter: Dung Defender.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>24. Útero Brilhante (Glowing Womb)</h4>
+                                <p>Usa SOUL para gerar criaturinhas que atacam inimigos. Build de invocações. Onde obter: Forgotten Crossroads.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>25. Foco Rápido (Quick Focus)</h4>
+                                <p>Cura mais rapidamente. Excelente para chefes. Onde obter: Salubra.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>26. Foco Profundo (Deep Focus)</h4>
+                                <p>Cura 2 máscaras por vez. Cura mais lenta. Onde obter: Crystal Peak.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>27. Coração de Sangue Vital (Lifeblood Heart)</h4>
+                                <p>Concede 2 máscaras azuis. Onde obter: Salubra.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>28. Núcleo de Sangue Vital (Lifeblood Core)</h4>
+                                <p>Concede 4 máscaras azuis. Um dos amuletos mais caros em encaixes. Onde obter: O Abismo.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>29. Benção de Joni (Joni's Blessing)</h4>
+                                <p>Converte toda a vida em máscaras azuis. Impede cura normal. Onde obter: Howling Cliffs.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>30. Sangue da Colmeia (Hiveblood)</h4>
+                                <p>Recupera lentamente a última máscara perdida. Ótimo para exploração. Onde obter: The Hive.</p>
+                            </div>
+                        </div>
+
+                        <h4 style="color:#fff; margin-top:20px; margin-bottom: 5px;">4ª Linha</h4>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>31. Cogumelo de Esporos (Spore Shroom)</h4>
+                                <p>Libera nuvem tóxica ao curar. Divertido e útil em algumas áreas. Onde obter: Fungal Wastes.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>32. Sombra Afiada (Sharp Shadow)</h4>
+                                <p>Causa dano ao atravessar inimigos com Shadow Dash. Extremamente popular. Onde obter: Deepnest.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>33. Forma de Unn (Shape of Unn)</h4>
+                                <p>Permite mover-se enquanto cura. Transforma o Cavaleiro em uma pequena lesma. Onde obter: Lago de Unn.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>34. Glória do Mestre do Ferrão (Nailmaster's Glory)</h4>
+                                <p>Carrega Nail Arts muito mais rápido. Recompensa por aprender todas as Nail Arts. Onde obter: Sly.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>35. Escudo dos Sonhos (Dreamshield)</h4>
+                                <p>Escudo giratório que bloqueia e causa dano. Visualmente muito bonito. Onde obter: Resting Grounds.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>36. Canção das Tecelãs (Weaversong)</h4>
+                                <p>Invoca pequenas aranhas para atacar. Combina bem com Grubsong. Onde obter: Deepnest.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>37. Mestre da Corrida (Sprintmaster)</h4>
+                                <p>Aumenta a velocidade de corrida. Bom para exploração. Onde obter: Sly.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>38. Portador dos Sonhos (Dream Wielder)</h4>
+                                <p>Dream Nail mais rápido e gera mais SOUL. Muito útil para farmar essência. Onde obter: Seer.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>39. Filho de Grimm (Grimmchild)</h4>
+                                <p>Invoca um familiar que evolui durante a missão da Trupe Grimm. Ataca automaticamente. Onde obter: Início da DLC Grimm Troupe.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>40. Melodia Despreocupada (Carefree Melody)</h4>
+                                <p>Chance de ignorar dano recebido. Exclusivo se você banir a Trupe Grimm. Onde obter: DLC Grimm Troupe (Caminho alternativo).</p>
+                            </div>
+                        </div>
+
+                        <h4 style="color:#fff; margin-top:20px; margin-bottom: 5px;">5ª Linha</h4>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>41. Coração Inquebrável (Unbreakable Heart)</h4>
+                                <p>Versão permanente do Coração Frágil. Não quebra ao morrer. Melhorado por Divine.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>42. Ganância Inquebrável (Unbreakable Greed)</h4>
+                                <p>Versão permanente da Ganância Frágil. Melhorado por Divine.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>43. Força Inquebrável (Unbreakable Strength)</h4>
+                                <p>Versão permanente da Força Frágil. Um dos melhores do jogo. Melhorado por Divine.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>44. Alma do Rei (Kingsoul)</h4>
+                                <p>Gera SOUL automaticamente. Necessário para desbloquear o final verdadeiro. Onde obter: Unindo as duas metades do amuleto branco.</p>
+                            </div>
+                        </div>
+                        <div class="check-item">
+                            <div class="check-texto">
+                                <h4>45. Coração do Vazio (Void Heart)</h4>
+                                <p>Evolução da Alma do Rei. Não ocupa encaixes. Necessário para os finais verdadeiros. Onde obter: No Abismo após despertar o passado do Cavaleiro.</p>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -702,7 +1161,7 @@
                     <!-- EXPANSÃO: GRIMM TROUPE -->
                     <div class="sub-secao">
                         <h2 data-i18n="dlc1-t">DLC: The Grimm Troupe (+6% no Total)</h2>
-                        <p style="color:#b53549; font-size:0.85rem; margin-bottom: 15px;" data-i18n="dlc1-d">★ Importante: Banir a trupe ou completar o ritual derrotando o Rei do Pesadelo resulta na MESMA porcentagem. Não há risco de perder o progresso.</p>
+                        <p style="color:#b53549; font-size:0.85rem; margin-bottom: 15px;" data-i18n="dlc1-d">★ Importante: Banir a trupe ou completar o ritual derrotando o Rei do Pesadelo Grimm resulta na MESMA porcentagem. Não há risco de perder o progresso.</p>
                         <div class="badge-list" style="margin-bottom:20px;">
                             <span class="badge-item">Amuleto: Dreamshield (1%)</span>
                             <span class="badge-item">Amuleto: Sprintmaster (1%)</span>
@@ -918,7 +1377,7 @@
                 "road-s2": "Step 2: 100% to 112% (Endgame)", "road-d2": "Initiate the Grimm Troupe ritual, drop down to the Hive to kill Hive Knight, and finally use the Godtuner in Royal Waterways to access Godhome and beat Pantheons 1 through 4.",
                 "links-t": "Map Reference Links", "links-p": "<a href='https://hollowknight.fandom.com/wiki/Completion_(Hollow_Knight)' target='_blank' class='link-externo'>Official Wiki Checklist</a> &bull; <a href='https://scripteron.github.io/hollowknight/' target='_blank' class='link-externo'>Interactive Item Map</a> &bull; <a href='https://hollowknight.fandom.com/wiki/Charm' target='_blank' class='link-externo'>Charms Encyclopedia</a>",
                 "map-t": "Subterranean Cartography", "map-d": "Tap/Drag or hover over the maps to inspect fragments.",
-                "map-hk-t": "The Maze of Hallownest", "map-hk-d": "The structural layout of ancient caverns demands focus. Use the lens to map biomes boundaries.",
+                "map-t": "The Maze of Hallownest", "map-hk-d": "The structural layout of ancient caverns demands focus. Use the lens to map biomes boundaries.",
                 "map-ss-t": "The Ascent of Pharloom", "map-ss-d": "Unlike Hallownest, Pharloom layouts progress vertically. Inspect its chambers thoroughly."
             }
         };
@@ -993,6 +1452,9 @@
                 document.getElementById('aba-bestiario').classList.add('active-tab');
                 document.getElementById('btn-bestiario').classList.add('active');
                 gerenciarScroll();
+            } else if (nomeAba === 'amuletos') {
+                document.getElementById('aba-amuletos').classList.add('active-tab');
+                document.getElementById('btn-amuletos').classList.add('active');
             } else if (nomeAba === 'guia') {
                 document.getElementById('aba-guia').classList.add('active-tab');
                 document.getElementById('btn-guia').classList.add('active');
